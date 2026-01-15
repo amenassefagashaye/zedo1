@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>አሰፋ ዲጂታል ቢንጎ - Multiplayer</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Ethiopic:wght@400;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Main Container -->
+    <div class="container">
+        <!-- Connection Status -->
+        <div id="connectionStatus" class="connection-status">
+            🔄 Connecting to server...
+        </div>
+
+        <!-- Game Selection Screen -->
+        <div id="lobbyScreen" class="screen active">
+            <div class="header">
+                <h1 class="amharic-text">አሰፋ ዲጂታል ቢንጎ</h1>
+                <p class="subtitle">Multiplayer Game</p>
+            </div>
+
+            <div class="lobby-content">
+                <!-- Quick Stats -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-value" id="onlinePlayers">0</div>
+                        <div class="stat-label amharic-text">ተጫዋቾች</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="activeGames">0</div>
+                        <div class="stat-label amharic-text">ጨዋታዎች</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="totalWins">0</div>
+                        <div class="stat-label amharic-text">ድሎች</div>
+                    </div>
+                </div>
+
+                <!-- Room List -->
+                <div class="room-list-container">
+                    <div class="section-header">
+                        <h3 class="amharic-text">የጨዋታ ክፍሎች</h3>
+                        <button class="btn btn-small" onclick="createNewRoom()">
+                            <span>➕</span> አዲስ
+                        </button>
+                    </div>
+                    <div id="roomList" class="room-list">
+                        <!-- Rooms will be loaded here -->
+                        <div class="empty-state amharic-text">
+                            ክፍሎች አልተገኙም። የጨዋታ ክፍል ይፍጠሩ!
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Player Info -->
+                <div class="player-form">
+                    <h3 class="amharic-text">የተጫዋች መረጃ</h3>
+                    <div class="form-group">
+                        <label for="playerName" class="amharic-text">ስም</label>
+                        <input type="text" id="playerName" class="form-control" 
+                               placeholder="ሙሉ ስም" value="Guest">
+                    </div>
+                    <div class="form-group">
+                        <label for="playerAvatar" class="amharic-text">ምስል</label>
+                        <select id="playerAvatar" class="form-control">
+                            <option value="👤">👤 የተለመደ</option>
+                            <option value="👨">👨 ወንድ</option>
+                            <option value="👩">👩 ሴት</option>
+                            <option value="🦁">🦁 አንበሳ</option>
+                            <option value="🐘">🐘 ዝሆን</option>
+                            <option value="🦅">🦅 ንስር</option>
+                            <option value="🌟">🌟 ኮከብ</option>
+                            <option value="🏆">🏆 ቻምፒዮን</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="action-buttons">
+                <button class="btn btn-primary btn-large" onclick="joinRandomRoom()">
+                    🎮 በቅጽበት ይጫወቱ
+                </button>
+                <button class="btn btn-secondary" onclick="showAdminPanel()">
+                    🔧 አስተዳዳሪ
+                </button>
+            </div>
+        </div>
+
+        <!-- Room Screen -->
+        <div id="roomScreen" class="screen">
+            <div class="room-header">
+                <button class="btn btn-small btn-back" onclick="leaveRoom()">
+                    ← ተመለስ
+                </button>
+                <h2 id="roomTitle" class="amharic-text">የጨዋታ ክፍል</h2>
+                <div class="room-info">
+                    <span id="roomPlayers">0/90</span> 👥
+                </div>
+            </div>
+
+            <!-- Room Control Panel -->
+            <div class="room-controls">
+                <div class="control-section">
+                    <h4 class="amharic-text">የቦርድ ዓይነት</h4>
+                    <select id="boardType" class="form-control" onchange="updateBoardType()">
+                        <option value="75ball">75-ቢንጎ</option>
+                        <option value="90ball">90-ቢንጎ</option>
+                        <option value="30ball">30-ቢንጎ</option>
+                        <option value="50ball">50-ቢንጎ</option>
+                        <option value="pattern">ንድፍ ቢንጎ</option>
+                        <option value="coverall">ሙሉ ቤት</option>
+                    </select>
+                </div>
+
+                <div class="control-section">
+                    <h4 class="amharic-text">ውርርድ መጠን</h4>
+                    <select id="roomStake" class="form-control" onchange="updateStake()">
+                        <option value="25">25 ብር</option>
+                        <option value="50">50 ብር</option>
+                        <option value="100">100 ብር</option>
+                        <option value="200">200 ብር</option>
+                        <option value="500">500 ብር</option>
+                    </select>
+                </div>
+
+                <div class="control-section">
+                    <h4 class="amharic-text">ስራ</h4>
+                    <div class="button-group">
+                        <button class="btn btn-success" onclick="startGame()" id="startBtn">
+                            ▶ ጀምር
+                        </button>
+                        <button class="btn btn-danger" onclick="resetGame()" id="resetBtn">
+                            🔄 ዳግም ጀምር
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Game Area -->
+            <div class="game-area">
+                <!-- Called Numbers Display -->
+                <div class="called-numbers-container">
+                    <div class="called-number-display" id="currentNumber">
+                        -
+                    </div>
+                    <div class="called-numbers-list" id="calledNumbers">
+                        <!-- Numbers appear here -->
+                    </div>
+                </div>
+
+                <!-- Player Boards Grid -->
+                <div class="boards-grid" id="playerBoards">
+                    <!-- Player boards will be added here -->
+                </div>
+
+                <!-- Chat Section -->
+                <div class="chat-container">
+                    <div class="chat-header">
+                        <h4 class="amharic-text">ውይይት</h4>
+                        <span id="chatCount">0</span>
+                    </div>
+                    <div class="chat-messages" id="chatMessages">
+                        <!-- Messages appear here -->
+                    </div>
+                    <div class="chat-input">
+                        <input type="text" id="chatInput" class="form-control" 
+                               placeholder="መልእክት ይጻፉ..." 
+                               onkeypress="if(event.key==='Enter') sendChatMessage()">
+                        <button class="btn btn-primary" onclick="sendChatMessage()">
+                            📤
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Players List -->
+            <div class="players-sidebar">
+                <h4 class="amharic-text">ተጫዋቾች</h4>
+                <div id="playersList" class="players-list">
+                    <!-- Players appear here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Admin Panel -->
+        <div id="adminScreen" class="screen">
+            <div class="admin-header">
+                <button class="btn btn-small btn-back" onclick="hideAdminPanel()">
+                    ← ተመለስ
+                </button>
+                <h2 class="amharic-text">የአስተዳዳሪ ፓነል</h2>
+            </div>
+
+            <div class="admin-content">
+                <!-- Admin Login -->
+                <div class="admin-login" id="adminLoginSection">
+                    <h3 class="amharic-text">የአስተዳዳሪ መግቢያ</h3>
+                    <div class="form-group">
+                        <label for="adminPassword" class="amharic-text">የይለፍ ቃል</label>
+                        <input type="password" id="adminPassword" class="form-control" 
+                               placeholder="asse2123">
+                    </div>
+                    <button class="btn btn-primary" onclick="adminLogin()">
+                        🔐 ግባ
+                    </button>
+                </div>
+
+                <!-- Admin Controls -->
+                <div class="admin-controls" id="adminControls" style="display: none;">
+                    <div class="admin-section">
+                        <h4 class="amharic-text">የገንዘብ ሚዛን</h4>
+                        <div class="balance-card">
+                            <div class="balance-item">
+                                <span class="amharic-text">ጠቅላላ ገቢ:</span>
+                                <span id="totalRevenue">0 ብር</span>
+                            </div>
+                            <div class="balance-item">
+                                <span class="amharic-text">የተከፈለ:</span>
+                                <span id="totalPayout">0 ብር</span>
+                            </div>
+                            <div class="balance-item">
+                                <span class="amharic-text">አሁን ያለ:</span>
+                                <span id="currentBalance">0 ብር</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="admin-section">
+                        <h4 class="amharic-text">የአገልግሎት ቁጥጥር</h4>
+                        <div class="service-controls">
+                            <button class="btn btn-warning" onclick="pauseService()">
+                                ⏸ አሰለም
+                            </button>
+                            <button class="btn btn-success" onclick="resumeService()">
+                                ▶ ቀጥል
+                            </button>
+                            <button class="btn btn-danger" onclick="broadcastMessage()">
+                                📢 ማስታወቂያ
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="admin-section">
+                        <h4 class="amharic-text">ተጫዋቾች ማስተዳደር</h4>
+                        <div class="players-management">
+                            <input type="text" id="searchPlayer" class="form-control" 
+                                   placeholder="ተጫዋችን ይፈልጉ...">
+                            <div id="allPlayersList" class="players-list-admin">
+                                <!-- All players list -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="admin-section">
+                        <h4 class="amharic-text">ስርዓት ሁኔታ</h4>
+                        <div class="system-status">
+                            <div class="status-item">
+                                <span>🔌 የተገናኙ የሰርቨር:</span>
+                                <span id="connectedServers">1</span>
+                            </div>
+                            <div class="status-item">
+                                <span>👥 አጠቃላይ ተጫዋቾች:</span>
+                                <span id="totalPlayersCount">0</span>
+                            </div>
+                            <div class="status-item">
+                                <span>🎮 ንቁ ጨዋታዎች:</span>
+                                <span id="activeGamesCount">0</span>
+                            </div>
+                            <div class="status-item">
+                                <span>⏱ የሰርቨር ጊዜ:</span>
+                                <span id="serverUptime">00:00:00</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Board Selection Modal -->
+        <div id="boardSelectionModal" class="modal">
+            <div class="modal-content">
+                <h3 class="amharic-text">የቦርድ ቁጥር ይምረጡ</h3>
+                <div class="board-grid" id="availableBoards">
+                    <!-- Board numbers will be added here -->
+                </div>
+                <div class="modal-actions">
+                    <button class="btn btn-secondary" onclick="hideBoardSelection()">
+                        ዝጋ
+                    </button>
+                    <button class="btn btn-primary" onclick="selectBoard()">
+                        ይምረጡ
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Winner Notification -->
+        <div id="winnerNotification" class="winner-modal">
+            <div class="winner-content">
+                <div class="winner-icon">🏆</div>
+                <h2 class="amharic-text">ቢንጎ!</h2>
+                <div class="winner-info">
+                    <div class="winner-name" id="winnerNameDisplay"></div>
+                    <div class="win-pattern" id="winPatternDisplay"></div>
+                    <div class="win-amount" id="winAmountDisplay"></div>
+                </div>
+                <button class="btn btn-success" onclick="closeWinnerNotification()">
+                    እሺ
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Audio Elements -->
+    <audio id="callSound" src="https://assets.mixkit.co/sfx/preview/mixkit-bell-notification-933.mp3"></audio>
+    <audio id="winSound" src="https://assets.mixkit.co/sfx/preview/mixkit-winning-chimes-2015.mp3"></audio>
+    <audio id="joinSound" src="https://assets.mixkit.co/sfx/preview/mixkit-game-show-wrong-answer-buzz-950.mp3"></audio>
+
+    <script src="client.js"></script>
+</body>
+</html>
